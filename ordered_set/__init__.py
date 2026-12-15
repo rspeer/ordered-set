@@ -429,9 +429,19 @@ class OrderedSet(MutableSet[T], Sequence[T]):
             >>> OrderedSet([1, 2, 3]).issubset({1, 4, 3, 5})
             False
         """
-        if len(self) > len(other):  # Fast check for obvious cases
+        # Materialize ``other`` once so that iterators (which have no
+        # ``len()`` and can only be consumed once) work, matching
+        # ``set.issubset()``.
+        other_items = list(other)
+        if len(self) > len(other_items):  # Fast check for obvious cases
             return False
-        return all(item in other for item in self)
+        try:
+            other_set = set(other_items)
+        except TypeError:
+            # ``other`` contains unhashable items; fall back to
+            # membership tests against the list.
+            return all(item in other_items for item in self)
+        return all(item in other_set for item in self)
 
     def issuperset(self, other: SetLike[T]) -> bool:
         """
@@ -445,9 +455,14 @@ class OrderedSet(MutableSet[T], Sequence[T]):
             >>> OrderedSet([1, 4, 3, 5]).issuperset({1, 2, 3})
             False
         """
-        if len(self) < len(other):  # Fast check for obvious cases
+        # Materialize ``other`` once so that iterators (which have no
+        # ``len()`` and can only be consumed once) work, matching
+        # ``set.issuperset()``. Deduplicate before the length check so
+        # that e.g. ``OrderedSet([1]).issuperset([1, 1])`` is True.
+        other_set = set(other)
+        if len(self) < len(other_set):  # Fast check for obvious cases
             return False
-        return all(item in self for item in other)
+        return all(item in self for item in other_set)
 
     def symmetric_difference(self, other: SetLike[T]) -> "OrderedSet[T]":
         """
