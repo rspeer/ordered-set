@@ -368,6 +368,18 @@ def test_operator_consistency_superset():
         )
 
 
+def test_subset_superset_accept_iterators():
+    # set.issubset()/issuperset() accept any iterable, including
+    # iterators with no len() that can only be consumed once.
+    assert OrderedSet([1, 2]).issubset(iter([1, 2, 3]))
+    assert not OrderedSet([1, 2]).issubset(iter([1, 3]))
+    assert OrderedSet([1, 2, 3]).issuperset(iter([1, 2]))
+    assert not OrderedSet([1, 2]).issuperset(iter([1, 3]))
+    # Duplicate items in the other iterable must not affect the result.
+    assert OrderedSet([1]).issuperset([1, 1])
+    assert OrderedSet([1]).issuperset(iter([1, 1]))
+
+
 def test_operator_consistency_disjoint():
     for data1, data2 in _operator_consistency_testdata():
         result1 = data1.isdisjoint(data2)
