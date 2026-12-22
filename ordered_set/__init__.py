@@ -41,15 +41,15 @@ def _is_atomic(obj: object) -> bool:
     When we index by an iterable, usually that means we're being asked to look
     up a list of things.
 
-    However, in the case of the .index() method, we shouldn't handle strings
-    and tuples like other iterables. They're not sequences of things to look
-    up, they're the single, atomic thing we're trying to find.
+    However, in the case of the .index() method, we shouldn't handle strings,
+    tuples, and frozensets like other iterables. They're not sequences of
+    things to look up, they're the single, atomic thing we're trying to find.
 
     As an example, oset.index('hello') should give the index of 'hello' in an
     OrderedSet of strings. It shouldn't give the indexes of each individual
     character.
     """
-    return isinstance(obj, (str, tuple))
+    return isinstance(obj, (str, tuple, frozenset))
 
 
 class OrderedSet(MutableSet[T], Sequence[T]):

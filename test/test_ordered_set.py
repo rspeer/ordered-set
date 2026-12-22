@@ -95,6 +95,23 @@ def test_tuples():
     assert set1[0] == tup
 
 
+def test_frozensets():
+    fs1 = frozenset([1, 2])
+    fs2 = frozenset()
+    set1 = OrderedSet([fs1])
+    assert set1.index(fs1) == 0
+    assert set1[0] == fs1
+
+    set1.add(fs2)
+    assert set1.index(fs2) == 1
+    assert set1.index([fs2, fs1]) == [1, 0]
+
+    missing = frozenset([1, 3])
+    with pytest.raises(KeyError) as exc_info:
+        set1.index(missing)
+    assert exc_info.value.args == (missing,)
+
+
 def test_remove():
     set1 = OrderedSet("abracadabra")
 
